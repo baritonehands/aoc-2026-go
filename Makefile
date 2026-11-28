@@ -5,13 +5,13 @@ BINARY_NAME := web/app.wasm
 all: build
 
 # Build the application
-build:
-	GOARCH=wasm GOOS=js go build -o $(BINARY_NAME) -tags debug main_wasm.go
+run:
+	GOARCH=wasm GOOS=js go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go
 
-	go run -tags debug main.go
+	go run -tags debug aoc/cmd/app/main.go
 
 wgo:
-	GOARCH=wasm GOOS=js wgo go build -o $(BINARY_NAME) -tags debug main_wasm.go
+	GOARCH=wasm GOOS=js wgo go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go
 
 # Clean the binary
 clean:
@@ -27,6 +27,6 @@ serve:
 	http-server gh-pages
 
 release:
-	GOARCH=wasm GOOS=js go build -o gh-pages/aoc-2026-go/$(BINARY_NAME) -ldflags='-s -w' main_wasm.go
+	GOARCH=wasm GOOS=js go build -o gh-pages/aoc-2026-go/$(BINARY_NAME) -ldflags='-s -w' aoc/cmd/app/main_wasm.go
 
-	go run ghpages.go
+	go run aoc/cmd/ghpages/main.go
