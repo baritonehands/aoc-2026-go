@@ -2,7 +2,6 @@ package day1
 
 import (
 	_ "embed"
-	"fmt"
 	"strconv"
 
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
@@ -41,7 +40,7 @@ func impl(lines []string) (part1, part2 int) {
 		}
 
 		pos = (nextNumber%100 + 100) % 100
-		fmt.Println(pos)
+		//fmt.Println(pos)
 
 		part2 += zeros
 		if pos == 0 {
@@ -52,14 +51,16 @@ func impl(lines []string) (part1, part2 int) {
 }
 
 //go:embed input.txt
-var Input string
+var input string
 
-var Part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
+var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
 	part1, _ := impl(input)
 	return part1
 })
 
-var Part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
+var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
 	_, part2 := impl(input)
 	return part2
 })
+
+var Solution = solutions.Solution{Input: input, Part1: part1, Part2: part2}

@@ -18,12 +18,13 @@ const DayUrl = "/day/([0-9]+)/index.html$"
 var DayUrlPattern = regexp.MustCompile(DayUrl)
 
 var DayPartFns = map[int]solutions.Solution{
-	1: {day1.Input, day1.Part1, day1.Part2},
+	1: day1.Solution,
 }
 
 type Day struct {
 	app.Compo
 	Day     int
+	loading bool
 	console *components.Console
 	code    *components.Code
 }
@@ -54,11 +55,24 @@ func (d *Day) OnNav(ctx app.Context) {
 	solutionCtx := solutions.SolutionContext{}
 	if solution, ok := DayPartFns[day]; ok {
 		inputLines := strings.Split(solution.Input, "\n")
-		part1Output := fmt.Sprintf("part1: %d", solution.Part1(&solutionCtx, inputLines))
-		part2Output := fmt.Sprintf("part2: %d", solution.Part2(&solutionCtx, inputLines))
 
-		d.console.Println(part1Output)
-		d.console.Println(part2Output)
+		d.loading = true
+		ctx.Update()
+		fmt.Println("Loading solution...")
+		ctx.Async(func() {
+			part1Output := fmt.Sprintf("part1: %d", solution.Part1(&solutionCtx, inputLines))
+			part2Output := fmt.Sprintf("part2: %d", solution.Part2(&solutionCtx, inputLines))
+			fmt.Println(part1Output)
+			fmt.Println(part2Output)
+
+			ctx.Dispatch(func(ctx app.Context) {
+				d.loading = false
+				d.console.Println(part1Output)
+				d.console.Println(part2Output)
+				ctx.Update()
+				fmt.Println("Done Loading")
+			})
+		})
 	}
 }
 
@@ -70,7 +84,10 @@ func (d *Day) Render() app.UI {
 	fmt.Printf("Day Render: %p\n", d)
 	return app.Div().ID("day").Class("pure-u-7-8 pure-g").Body(
 		app.H1().Text(fmt.Sprintf("Dec %d", d.Day)),
-		d.console,
-		d.code,
+		app.If(d.loading, func() app.UI {
+			return app.Div().Text("Loading...")
+		}).ElseSlice(func() []app.UI {
+			return []app.UI{d.console, d.code}
+		}),
 	)
 }
