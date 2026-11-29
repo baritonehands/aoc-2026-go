@@ -1,22 +1,43 @@
 package components
 
 import (
-	"container/ring"
+	"fmt"
 
+	"github.com/BooleanCat/go-functional/v2/it/itx"
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
 type Console struct {
 	app.Compo
-	buf *ring.Ring
+	buf *utils.RingBuffer[string]
 }
 
 func NewConsole() *Console {
 	return &Console{
-		buf: ring.New(1024),
+		buf: utils.NewRingBuffer[string](1024),
 	}
 }
 
+func (c *Console) OnNav(ctx app.Context) {
+	fmt.Printf("Console Nav: %p, %p\n", c, c.buf)
+	c.buf.Push(fmt.Sprintf("Nav day %v\n", ctx.Page().URL().Path))
+	//ctx.Update()
+}
+
+func (c *Console) OnMount(ctx app.Context) {
+	fmt.Printf("Console Mount: %p, %p\n", c, c.buf)
+	c.buf.Push(fmt.Sprintf("Mount day %v\n", ctx.Page().URL().Path))
+	//ctx.Update()
+}
+
 func (c *Console) Render() app.UI {
-	return app.Pre().ID("console").Class("pure-u-9-24").Text("Console")
+	fmt.Printf("Console Render: %p, %p\n", c, c.buf)
+	children := make([]app.UI, 0, c.buf.Len())
+	itx.From(c.buf.All()).ForEach(func(v string) {
+		children = append(children, app.Text(v))
+	})
+	return app.Pre().ID("console").Class("pure-u-1-2").Body(
+		children...,
+	)
 }

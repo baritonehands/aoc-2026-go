@@ -16,15 +16,13 @@ var DayUrlPattern = regexp.MustCompile(DayUrl)
 
 type Day struct {
 	app.Compo
-	day     int
-	nav     *components.Nav
+	Day     int
 	console *components.Console
 	code    *components.Code
 }
 
 func NewDay() *Day {
 	return &Day{
-		nav:     &components.Nav{},
 		console: components.NewConsole(),
 		code:    &components.Code{},
 	}
@@ -39,16 +37,20 @@ func (d *Day) OnNav(ctx app.Context) {
 	}
 
 	day, _ := strconv.Atoi(matches[1])
-	d.day = day
-	fmt.Println("Day:", day)
+	d.Day = day
+	//ctx.Update()
+	fmt.Printf("Day Nav: %d, Comp: %p\n", day, d)
+}
+
+func (d *Day) OnMount(ctx app.Context) {
+	fmt.Printf("Day Mount: %p\n", d)
 }
 
 func (d *Day) Render() app.UI {
-	return app.Div().ID("layout").Class("content").Body(
-		app.Div().ID("container").Class("pure-g").Body(
-			d.nav,
-			d.console,
-			d.code,
-		),
+	fmt.Printf("Day Render: %p\n", d)
+	return app.Div().ID("day").Class("pure-u-7-8 pure-g").Body(
+		app.H1().Text(fmt.Sprintf("Dec %d", d.Day)),
+		d.console,
+		d.code,
 	)
 }
