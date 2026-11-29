@@ -1,24 +1,23 @@
 package aoc
 
 import (
-	"github.com/baritonehands/aoc-2026-go/aoc/internal/components"
+	"net/url"
+
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/pages"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
-type App struct {
+type Root struct {
 	app.Compo
 }
 
-func (s *App) Render() app.UI {
-	return app.Div().ID("layout").Class("content").Body(
-		app.Div().ID("container").Class("pure-g").Body(
-			&components.Nav{},
-			&components.Console{},
-			&components.Code{},
-		),
-	)
+func (r Root) OnNav(ctx app.Context) {
+	ctx.NavigateTo(&url.URL{Path: "/aoc-2026-go/day/1/index.html"})
 }
 
 func InitApp() {
-	app.Route("/", func() app.Composer { return &App{} })
+	app.Route("/", func() app.Composer { return &Root{} })
+	app.RouteWithRegexp(pages.DayUrl, func() app.Composer {
+		return pages.NewDay()
+	})
 }

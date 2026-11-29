@@ -7,5 +7,5 @@ type Code struct {
 }
 
 func (s *Code) Render() app.UI {
-	return app.Div().ID("code").Class("pure-u-12-24").Text("Code")
+	return app.Pre().ID("code").Class("pure-u-12-24").Text("Code")
 }

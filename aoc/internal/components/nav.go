@@ -2,7 +2,6 @@ package components
 
 import (
 	"fmt"
-	"strconv"
 
 	"github.com/BooleanCat/go-functional/v2/it/itx"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
@@ -15,7 +14,7 @@ type Nav struct {
 func dayLink(day int) app.UI {
 	return app.A().
 		Class("pure-menu-link").
-		Href("/day/" + strconv.Itoa(day)).
+		Href(fmt.Sprintf("/aoc-2026-go/day/%d/index.html", day)).
 		Text(fmt.Sprintf("Dec %d", day))
 }
 
