@@ -29,6 +29,7 @@ func NewDay() *Day {
 }
 
 func (d *Day) OnNav(ctx app.Context) {
+
 	path := ctx.Page().URL().Path
 	matches := DayUrlPattern.FindStringSubmatch(path)
 	if matches == nil || len(matches) < 2 {
@@ -37,9 +38,12 @@ func (d *Day) OnNav(ctx app.Context) {
 	}
 
 	day, _ := strconv.Atoi(matches[1])
-	d.Day = day
-	//ctx.Update()
 	fmt.Printf("Day Nav: %d, Comp: %p\n", day, d)
+
+	if d.Day != day {
+		d.Day = day
+		d.console.Clear()
+	}
 }
 
 func (d *Day) OnMount(ctx app.Context) {

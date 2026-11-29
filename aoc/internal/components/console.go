@@ -22,13 +22,11 @@ func NewConsole() *Console {
 func (c *Console) OnNav(ctx app.Context) {
 	fmt.Printf("Console Nav: %p, %p\n", c, c.buf)
 	c.buf.Push(fmt.Sprintf("Nav day %v\n", ctx.Page().URL().Path))
-	//ctx.Update()
 }
 
 func (c *Console) OnMount(ctx app.Context) {
 	fmt.Printf("Console Mount: %p, %p\n", c, c.buf)
 	c.buf.Push(fmt.Sprintf("Mount day %v\n", ctx.Page().URL().Path))
-	//ctx.Update()
 }
 
 func (c *Console) Render() app.UI {
@@ -40,4 +38,9 @@ func (c *Console) Render() app.UI {
 	return app.Pre().ID("console").Class("pure-u-1-2").Body(
 		children...,
 	)
+}
+
+func (c *Console) Clear() {
+	c.buf = utils.NewRingBuffer[string](1024)
+	fmt.Printf("Console Clear: %p, %p\n", c, c.buf)
 }

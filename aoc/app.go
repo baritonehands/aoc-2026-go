@@ -2,6 +2,7 @@ package aoc
 
 import (
 	"fmt"
+	"net/url"
 
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/components"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/pages"
@@ -23,8 +24,8 @@ func NewRoot() *Root {
 
 func (r *Root) OnNav(ctx app.Context) {
 	fmt.Printf("Root Nav: %p\n", r)
-	if ctx.Page().URL().Path == "/aoc-2026-go" {
-		//ctx.NavigateTo(&url.URL{Path: "/aoc-2026-go/day/1/index.html"})
+	if ctx.Page().URL().Path == "/aoc-2026-go/" {
+		ctx.NavigateTo(&url.URL{Path: "/aoc-2026-go/day/1/index.html"})
 	}
 }
 
