@@ -11,7 +11,7 @@ run:
 	go run -tags debug aoc/cmd/app/main.go
 
 wgo:
-	GOARCH=wasm GOOS=js wgo go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go
+	GOARCH=wasm GOOS=js wgo -verbose -xdir gh-pages go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go
 
 # Clean the binary
 clean:

@@ -1,3 +1,5 @@
+github.com/BooleanCat/go-functional/v2 v2.6.0 h1:1qtA8RMe8G16h6icYTQrB3ERnEE/n3DwczIP8kgKITc=
+github.com/BooleanCat/go-functional/v2 v2.6.0/go.mod h1:IpUUAXAc9CiWDb+YDXkJyyUhtOVqDtyICDRg/de1IaQ=
 github.com/davecgh/go-spew v1.1.0 h1:ZDRjVQ15GmhC3fiQ8ni8+OwkZQO4DARzQgrnXU1Liz8=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
