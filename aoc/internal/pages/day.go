@@ -57,6 +57,7 @@ func (d *Day) OnNav(ctx app.Context) {
 		inputLines := strings.Split(solution.Input, "\n")
 
 		d.loading = true
+		d.code.Text = solution.Source
 		ctx.Update()
 		fmt.Println("Loading solution...")
 		ctx.Async(func() {
@@ -73,6 +74,9 @@ func (d *Day) OnNav(ctx app.Context) {
 				fmt.Println("Done Loading")
 			})
 		})
+	} else {
+		d.code.Text = "N/A"
+		d.console.Clear()
 	}
 }
 

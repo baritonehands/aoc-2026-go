@@ -19,6 +19,7 @@ a {
     display: flex;
     margin: 0;
     padding: 0;
+    overflow-y: hidden;
 }
 
 #layout {
@@ -85,8 +86,10 @@ a {
 
 #day {
     margin: 0 1em;
+    overflow-y: hidden;
 }
 
 #console, #code {
     font-size: 0.75em;
+    overflow-y: auto;
 }

@@ -53,6 +53,9 @@ func impl(lines []string) (part1, part2 int) {
 //go:embed input.txt
 var input string
 
+//go:embed day1.go
+var source string
+
 var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
 	part1, _ := impl(input)
 	return part1
@@ -63,4 +66,4 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	return part2
 })
 
-var Solution = solutions.Solution{Input: input, Part1: part1, Part2: part2}
+var Solution = solutions.Solution{Source: source, Input: input, Part1: part1, Part2: part2}
