@@ -82,3 +82,11 @@ a {
     font-size:110%;
     color: rgb(75, 113, 151);
 }
+
+#day {
+    margin: 0 1em;
+}
+
+#console, #code {
+    font-size: 0.75em;
+}

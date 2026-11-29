@@ -5,14 +5,21 @@ import (
 	"os"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/components"
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions/day1"
 	"github.com/maxence-charriere/go-app/v11/pkg/app"
 )
 
 const DayUrl = "/day/([0-9]+)/index.html$"
 
 var DayUrlPattern = regexp.MustCompile(DayUrl)
+
+var DayPartFns = map[int]solutions.Solution{
+	1: {day1.Input, day1.Part1, day1.Part2},
+}
 
 type Day struct {
 	app.Compo
@@ -29,7 +36,6 @@ func NewDay() *Day {
 }
 
 func (d *Day) OnNav(ctx app.Context) {
-
 	path := ctx.Page().URL().Path
 	matches := DayUrlPattern.FindStringSubmatch(path)
 	if matches == nil || len(matches) < 2 {
@@ -40,9 +46,19 @@ func (d *Day) OnNav(ctx app.Context) {
 	day, _ := strconv.Atoi(matches[1])
 	fmt.Printf("Day Nav: %d, Comp: %p\n", day, d)
 
-	if d.Day != day {
-		d.Day = day
+	if d.Day != 0 && d.Day != day {
 		d.console.Clear()
+	}
+	d.Day = day
+
+	solutionCtx := solutions.SolutionContext{}
+	if solution, ok := DayPartFns[day]; ok {
+		inputLines := strings.Split(solution.Input, "\n")
+		part1Output := fmt.Sprintf("part1: %d", solution.Part1(&solutionCtx, inputLines))
+		part2Output := fmt.Sprintf("part2: %d", solution.Part2(&solutionCtx, inputLines))
+
+		d.console.Println(part1Output)
+		d.console.Println(part2Output)
 	}
 }
 

@@ -1,0 +1,12 @@
+package solutions
+
+type SolutionContext struct {
+	Input string
+}
+
+type PartFn func(ctx *SolutionContext, input []string) int
+
+type Solution struct {
+	Input        string
+	Part1, Part2 PartFn
+}

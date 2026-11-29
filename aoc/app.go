@@ -45,9 +45,5 @@ func (r *Root) Render() app.UI {
 
 func InitApp() {
 	app.Route("/", func() app.Composer { return NewRoot() })
-	app.RouteWithRegexp(pages.DayUrl, func() app.Composer {
-		ret := NewRoot()
-		fmt.Printf("Generating Day Component: %p\n", ret)
-		return ret
-	})
+	app.RouteWithRegexp(pages.DayUrl, func() app.Composer { return NewRoot() })
 }
