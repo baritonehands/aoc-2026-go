@@ -9,7 +9,8 @@ dev:
 	go run aoc/cmd/ghpages/main.go
 
 wgo:
-	GOARCH=wasm GOOS=js wgo -verbose -xdir gh-pages go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go
+	GOARCH=wasm GOOS=js wgo -verbose -xdir gh-pages go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go :: \
+	GOARCH=arm64 GOOS=darwin go run aoc/cmd/ghpages/main.go
 
 # Clean the binary
 clean:

@@ -12,6 +12,7 @@ func parseLine(line string) (string, int) {
 	return string(line[0]), int(n)
 }
 
+// 2025 problem, as a placeholder
 func impl(lines []string) (part1, part2 int) {
 	pos := 50
 	part1 = 0
@@ -53,7 +54,7 @@ func impl(lines []string) (part1, part2 int) {
 //go:embed input.txt
 var input string
 
-//go:embed day1.go
+//go:embed solution.go
 var source string
 
 var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
