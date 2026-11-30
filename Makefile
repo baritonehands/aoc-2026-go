@@ -6,11 +6,11 @@ all: build
 
 # Build the application
 dev:
-	go run aoc/cmd/ghpages/main.go
+	go run -tags build aoc/cmd/ghpages/main.go
 
 wgo:
 	GOARCH=wasm GOOS=js wgo -verbose -xdir gh-pages go build -o $(BINARY_NAME) -tags debug aoc/cmd/app/main_wasm.go :: \
-	GOARCH=arm64 GOOS=darwin go run aoc/cmd/ghpages/main.go
+	GOARCH=arm64 GOOS=darwin go run -tags build aoc/cmd/ghpages/main.go
 
 # Clean the binary
 clean:
@@ -26,6 +26,6 @@ serve:
 	http-server gh-pages
 
 release:
-	go run aoc/cmd/ghpages/main.go
-
+	rm -rf gh-pages/
+	go run -tags build aoc/cmd/ghpages/main.go
 	GOARCH=wasm GOOS=js go build -o $(BINARY_NAME) -ldflags='-s -w' aoc/cmd/app/main_wasm.go
