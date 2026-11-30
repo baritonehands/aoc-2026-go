@@ -53,6 +53,7 @@ func (d *Day) OnNav(ctx app.Context) {
 
 		d.loading = true
 		d.code.Text = solution.Source
+		d.code.Input = solution.Input
 		ctx.Update()
 		fmt.Println("Loading solution...")
 		ctx.Async(func() {
@@ -71,6 +72,7 @@ func (d *Day) OnNav(ctx app.Context) {
 		})
 	} else {
 		d.code.Text = "N/A"
+		d.code.Input = ""
 		d.console.Clear()
 	}
 }
@@ -82,11 +84,11 @@ func (d *Day) OnMount(ctx app.Context) {
 func (d *Day) Render() app.UI {
 	fmt.Printf("Day Render: %p\n", d)
 	return app.Div().ID("day").Class("pure-u-7-8 pure-g").Body(
-		app.H1().Text(fmt.Sprintf("Dec %d", d.Day)),
+		app.H1().Class("pure-u-1 header").Text(fmt.Sprintf("Dec %d", d.Day)),
 		app.If(d.loading, func() app.UI {
 			return app.Div().Text("Loading...")
-		}).ElseSlice(func() []app.UI {
-			return []app.UI{d.console, d.code}
+		}).Else(func() app.UI {
+			return app.Div().Class("main").Body(d.console, d.code)
 		}),
 	)
 }

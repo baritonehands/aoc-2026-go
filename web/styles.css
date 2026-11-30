@@ -11,11 +11,33 @@ a {
     color: #1b98f8;
 }
 
+textarea {
+    resize: none;
+}
+
+.layout {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.header {
+    display: flex;
+    flex: 0 0 auto;
+}
+
+.main {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+}
+
 /*
  * -- LAYOUT STYLES --
  * This layout consists of three main elements, `#nav` (navigation bar), `#list` (email list), and `#main` (email content). All 3 elements are within `#layout`
  */
-#layout, #container, #nav {
+#layout, #container, #nav, #day, #console, #code {
     display: flex;
     margin: 0;
     padding: 0;
@@ -24,7 +46,7 @@ a {
 
 #layout {
     flex-direction: column;
-    min-height: 100vh;
+    height: 100vh;
 }
 
 #container {
@@ -86,10 +108,17 @@ a {
 
 #day {
     margin: 0 1em;
-    overflow-y: hidden;
+    flex-direction: column;
+    padding-bottom: 1em;
 }
 
 #console, #code {
+    flex-direction: column;
     font-size: 0.75em;
     overflow-y: auto;
+    max-height: 100vh;
+}
+
+#code label {
+    font-size: 1.25em;
 }

@@ -35,8 +35,10 @@ func (c *Console) Render() app.UI {
 	itx.From(c.buf.All()).ForEach(func(v string) {
 		children = append(children, app.Text(v))
 	})
-	return app.Pre().ID("console").Class("pure-u-1-2").Body(
-		children...,
+	return app.Div().ID("console").Class("pure-u-1-2 main").Body(
+		app.Pre().Class("pure-u-1").Body(
+			children...,
+		),
 	)
 }
 
