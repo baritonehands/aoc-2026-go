@@ -29,14 +29,12 @@ func impl(lines []string) (int, int) {
 	slices.SortFunc(all, func(a, b utils.Pair[int]) int {
 		return cmp.Compare(-a.P2, -b.P2)
 	})
-	fmt.Println(all)
 	ret := itx.FromSlice(all).Filter(func(p utils.Pair[int]) bool {
 		return 0 != p.P1
 	}).Take(3).Map(func(p utils.Pair[int]) int {
 		return p.P1
 	}).Collect()
 	part1 := it.Fold(slices.Values(ret), func(agg int, v int) int {
-		fmt.Println(v)
 		return agg * v
 	}, 1)
 	fmt.Println(part1)
@@ -50,7 +48,6 @@ func impl(lines []string) (int, int) {
 		return p.P1
 	}).Collect()
 	part2 := it.Fold(slices.Values(ret2), func(agg int, v int) int {
-		fmt.Println(v)
 		return agg * v
 	}, 1)
 	return part1, part2

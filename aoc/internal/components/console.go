@@ -21,12 +21,19 @@ func NewConsole() *Console {
 
 func (c *Console) OnNav(ctx app.Context) {
 	fmt.Printf("Console Nav: %p, %p\n", c, c.buf)
-	c.Println(fmt.Sprintf("Console Nav: %v", ctx.Page().URL().Path))
+	c.println(fmt.Sprintf("Console Nav: %v", ctx.Page().URL().Path))
 }
 
 func (c *Console) OnMount(ctx app.Context) {
 	fmt.Printf("Console Mount: %p, %p\n", c, c.buf)
-	c.Println(fmt.Sprintf("Console Mount: %v", ctx.Page().URL().Path))
+	c.println(fmt.Sprintf("Console Mount: %v", ctx.Page().URL().Path))
+	ctx.Handle("code-run", func(ctx app.Context, action app.Action) {
+		ctx.Update()
+	})
+	ctx.Handle("console-println", func(ctx app.Context, action app.Action) {
+		c.println(action.Value.(string))
+		ctx.Update()
+	})
 }
 
 func (c *Console) Render() app.UI {
@@ -47,6 +54,6 @@ func (c *Console) Clear() {
 	fmt.Printf("Console Clear: %p, %p\n", c, c.buf)
 }
 
-func (c *Console) Println(output string) {
+func (c *Console) println(output string) {
 	c.buf.Push(output + "\n")
 }

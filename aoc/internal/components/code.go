@@ -15,6 +15,10 @@ func (s *Code) OnNav(ctx app.Context) {
 	ctx.Update()
 }
 
+func (s *Code) onInputChange(ctx app.Context, e app.Event) {
+	ctx.NewActionWithValue("code-run", app.Window().GetElementByID("input").Get("value").String())
+}
+
 func (s *Code) Render() app.UI {
 	golang := app.Window().Get("Prism").Get("languages").Get("go")
 	highlighted := fmt.Sprintf("<code class=\"language-go\">%v</code>",
@@ -35,9 +39,13 @@ func (s *Code) Render() app.UI {
 		app.Pre().Class("language-go").Styles(preStyle).Body(
 			app.Raw(highlighted),
 		),
-		app.Div().Class("pure-form", "pure-form-stacked").Styles(inputStyle).Body(
-			app.Label().For("input").Text("Input:"),
-			app.Textarea().ID("input").Styles(inputStyle).Text(s.Input),
+		app.Div().Class("pure-form").Styles(inputStyle).Body(
+			app.FieldSet().Body(
+				app.Label().For("input").Text("Input:"),
+				app.Span().Text("  "),
+				app.Button().Type("button").Class("pure-button", "pure-button-primary").OnClick(s.onInputChange).Text("Run"),
+			),
+			app.Textarea().ID("input").Styles(inputStyle).Placeholder("Paste from puzzle input").Text(s.Input),
 		),
 	)
 }

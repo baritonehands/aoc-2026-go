@@ -31,6 +31,37 @@ func NewDay() *Day {
 	}
 }
 
+func (d *Day) RunDayParts(ctx app.Context, solution solutions.Solution, input string) {
+	solutionCtx := solutions.SolutionContext{}
+	inputLines := strings.Split(input, "\n")
+
+	d.loading = true
+	ctx.Update()
+	fmt.Println("Loading solution...")
+	ctx.Async(func() {
+		part1Output := fmt.Sprintf("part1: %d", solution.Part1(&solutionCtx, inputLines))
+		part2Output := fmt.Sprintf("part2: %d", solution.Part2(&solutionCtx, inputLines))
+		fmt.Println(part1Output)
+		fmt.Println(part2Output)
+
+		ctx.Dispatch(func(ctx app.Context) {
+			d.loading = false
+			ctx.NewActionWithValue("console-println", part1Output)
+			ctx.NewActionWithValue("console-println", part2Output)
+			ctx.Update()
+			fmt.Println("Done Loading")
+		})
+	})
+}
+
+func (d *Day) IfSolution(fn func(solution solutions.Solution), orElse func()) {
+	if solution, ok := DayPartFns[d.Day]; ok {
+		fn(solution)
+	} else {
+		orElse()
+	}
+}
+
 func (d *Day) OnNav(ctx app.Context) {
 	path := ctx.Page().URL().Path
 	matches := DayUrlPattern.FindStringSubmatch(path)
@@ -47,48 +78,34 @@ func (d *Day) OnNav(ctx app.Context) {
 	}
 	d.Day = day
 
-	solutionCtx := solutions.SolutionContext{}
-	if solution, ok := DayPartFns[day]; ok {
-		inputLines := strings.Split(solution.Input, "\n")
-
-		d.loading = true
+	d.IfSolution(func(solution solutions.Solution) {
 		d.code.Text = solution.Source
 		d.code.Input = solution.Input
-		ctx.Update()
-		fmt.Println("Loading solution...")
-		ctx.Async(func() {
-			part1Output := fmt.Sprintf("part1: %d", solution.Part1(&solutionCtx, inputLines))
-			part2Output := fmt.Sprintf("part2: %d", solution.Part2(&solutionCtx, inputLines))
-			fmt.Println(part1Output)
-			fmt.Println(part2Output)
-
-			ctx.Dispatch(func(ctx app.Context) {
-				d.loading = false
-				d.console.Println(part1Output)
-				d.console.Println(part2Output)
-				ctx.Update()
-				fmt.Println("Done Loading")
-			})
-		})
-	} else {
+		d.RunDayParts(ctx, solution, solution.Input)
+	}, func() {
 		d.code.Text = "N/A"
 		d.code.Input = ""
-		d.console.Clear()
-	}
+	})
+
 }
 
 func (d *Day) OnMount(ctx app.Context) {
 	fmt.Printf("Day Mount: %p\n", d)
+	ctx.Handle("code-run", func(ctx app.Context, action app.Action) {
+		fmt.Printf("Day code-run: %d\n", d.Day)
+		ctx.NewActionWithValue("console-println", fmt.Sprintf("\nRunning day: %d...", d.Day))
+		d.IfSolution(func(solution solutions.Solution) {
+			if input, ok := action.Value.(string); ok {
+				d.RunDayParts(ctx, solution, input)
+			}
+		}, func() {})
+	})
 }
 
 func (d *Day) Render() app.UI {
 	fmt.Printf("Day Render: %p\n", d)
 	return app.Div().ID("day").Class("pure-u-7-8 pure-g").Body(
 		app.H1().Class("pure-u-1 header").Text(fmt.Sprintf("Dec %d", d.Day)),
-		app.If(d.loading, func() app.UI {
-			return app.Div().Text("Loading...")
-		}).Else(func() app.UI {
-			return app.Div().Class("main").Body(d.console, d.code)
-		}),
+		app.Div().Class("main").Body(d.console, d.code),
 	)
 }
