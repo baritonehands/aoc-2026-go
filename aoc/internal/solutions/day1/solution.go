@@ -13,7 +13,6 @@ import (
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 )
 
-// 2025 problem, as a placeholder
 func impl(lines []string) (int, int) {
 	nums := make([]int, len(lines))
 	for _, l := range lines {
