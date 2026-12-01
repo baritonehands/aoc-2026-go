@@ -119,6 +119,6 @@ textarea {
     max-height: 100vh;
 }
 
-#code label {
+#code label, #code button {
     font-size: 1.25em;
 }
