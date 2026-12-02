@@ -44,10 +44,29 @@ func (d *Day) RunDayParts(ctx app.Context, solution solutions.Solution, input st
 		fmt.Println(part1Output)
 		fmt.Println(part2Output)
 
+		alternates1Output := make([]string, 0, len(solution.AlternatesPart1))
+		for idx, alternate := range solution.AlternatesPart1 {
+			alternateOutput := fmt.Sprintf("part1 alternate %d: %d", idx+1, alternate(&solutionCtx, inputLines))
+			alternates1Output = append(alternates1Output, alternateOutput)
+		}
+
+		alternates2Output := make([]string, 0, len(solution.AlternatesPart2))
+		for idx, alternate := range solution.AlternatesPart2 {
+			alternateOutput := fmt.Sprintf("part2 alternate %d: %d", idx+1, alternate(&solutionCtx, inputLines))
+			alternates2Output = append(alternates2Output, alternateOutput)
+		}
+
 		ctx.Dispatch(func(ctx app.Context) {
 			d.loading = false
 			ctx.NewActionWithValue("console-println", part1Output)
 			ctx.NewActionWithValue("console-println", part2Output)
+			for _, alternate := range alternates1Output {
+				ctx.NewActionWithValue("console-println", alternate)
+			}
+			for _, alternate := range alternates2Output {
+				ctx.NewActionWithValue("console-println", alternate)
+			}
+
 			ctx.Update()
 			fmt.Println("Done Loading")
 		})

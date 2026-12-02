@@ -7,6 +7,7 @@ type SolutionContext struct {
 type PartFn func(ctx *SolutionContext, input []string) int
 
 type Solution struct {
-	Source, Input string
-	Part1, Part2  PartFn
+	Source, Input                    string
+	Part1, Part2                     PartFn
+	AlternatesPart1, AlternatesPart2 []PartFn
 }

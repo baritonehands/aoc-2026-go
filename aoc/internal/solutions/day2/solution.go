@@ -3,6 +3,7 @@ package day2
 import (
 	_ "embed"
 	"fmt"
+	"iter"
 	"maps"
 	"slices"
 	"strings"
@@ -35,6 +36,33 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	}
 	return pathPos
 })
+
+// Another solution, using infinite sequence
+func part1Alternate(ctx *solutions.SolutionContext, input []string) int {
+	// Infinite cycle of roygbv
+	seq := utils.FlatMap(it.Repeat(pathSource), func(s string) iter.Seq[byte] {
+		return itx.FromSlice([]byte(s)).Seq()
+	})
+
+	var inst = input[0]
+	distance := 0
+	instPos := 0
+	curLen := 0
+	for ch := range seq {
+		if instPos >= len(inst) {
+			break
+		}
+
+		if curLen > 0 && inst[instPos] == ch {
+			distance += curLen
+			curLen = 1
+			instPos++
+		} else {
+			curLen++
+		}
+	}
+	return distance
+}
 
 // Precomputing this seemed easiest
 var bestColors = map[byte]string{
@@ -87,4 +115,5 @@ var input string
 //go:embed solution.go
 var source string
 
-var Solution = solutions.Solution{Source: source, Input: input, Part1: part1, Part2: part2}
+var Solution = solutions.Solution{Source: source, Input: input, Part1: part1, Part2: part2,
+	AlternatesPart1: []solutions.PartFn{part1Alternate}}
