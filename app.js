@@ -13,7 +13,7 @@ var goappOnAppInstallChange = function () {
   goappAppInstallChangedBeforeWasmLoaded = true;
 };
 
-const goappEnv = {"GOAPP_INTERNAL_URLS":"null","GOAPP_ROOT_PREFIX":"/aoc-2026-go","GOAPP_STATIC_RESOURCES_URL":"/aoc-2026-go/web","GOAPP_VERSION":"0a4cd93946ffcfe0e2e1802e06ddc10a943ed656"};
+const goappEnv = {"GOAPP_INTERNAL_URLS":"null","GOAPP_ROOT_PREFIX":"/aoc-2026-go","GOAPP_STATIC_RESOURCES_URL":"/aoc-2026-go/web","GOAPP_VERSION":"ae50fae6a883ddd709899823fa0fc67d1567064f"};
 const goappLoadingLabel = "{progress}%";
 const goappWasmContentLength = "";
 const goappWasmContentLengthHeader = "";
