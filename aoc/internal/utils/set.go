@@ -8,10 +8,10 @@ import (
 	"github.com/BooleanCat/go-functional/v2/it"
 )
 
-type Set[T comparable] map[T]bool
+type Set[T comparable] map[T]struct{}
 
 func SeqSet[I iter.Seq[T], T comparable](iter I) Set[T] {
-	return maps.Collect(it.Zip(iter, it.Repeat(true)))
+	return maps.Collect(it.Zip(iter, it.Repeat(struct{}{})))
 }
 
 func (s Set[T]) Values() []T {
@@ -19,38 +19,34 @@ func (s Set[T]) Values() []T {
 }
 
 func (s Set[T]) Contains(v T) bool {
-	sVal, ok := s[v]
-	return ok && sVal
+	_, ok := s[v]
+	return ok
 }
 
 func (lhs Set[T]) Union(rhs Set[T]) Set[T] {
-	var ret = make(map[T]bool)
-	for c, v := range lhs {
-		ret[c] = v
-	}
-	for c, v := range rhs {
-		ret[c] = v
-	}
+	var ret = make(map[T]struct{})
+	maps.Copy(ret, lhs)
+	maps.Copy(ret, rhs)
 	return ret
 }
 
 func (lhs Set[T]) Difference(rhs Set[T]) Set[T] {
-	var ret = make(map[T]bool)
-	for c, v := range lhs {
+	var ret = make(map[T]struct{})
+	for c, _ := range lhs {
 		_, present := rhs[c]
-		if v && !present {
-			ret[c] = true
+		if !present {
+			ret[c] = struct{}{}
 		}
 	}
 	return ret
 }
 
 func (lhs Set[T]) Intersection(rhs Set[T]) Set[T] {
-	var ret = make(map[T]bool)
-	for c, v := range lhs {
+	var ret = make(map[T]struct{})
+	for c, _ := range lhs {
 		_, present := rhs[c]
-		if v && present {
-			ret[c] = true
+		if present {
+			ret[c] = struct{}{}
 		}
 	}
 	return ret

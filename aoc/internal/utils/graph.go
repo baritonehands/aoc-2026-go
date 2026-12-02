@@ -77,7 +77,7 @@ func (graph *DirectedGraph[T]) TopologicalSort() []T {
 	}))
 
 	if !allEmpty {
-		panic("Graph has at least one allEmpty")
+		panic("Graph has at least one cycle")
 	}
 
 	return ret
