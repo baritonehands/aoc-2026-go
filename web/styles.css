@@ -122,3 +122,8 @@ textarea {
 #code label, #code button {
     font-size: 1.25em;
 }
+
+#code textarea {
+    font-family: monospace;
+    text-wrap: nowrap;
+}
