@@ -1,7 +1,17 @@
 package solutions
 
+import (
+	"fmt"
+
+	"github.com/maxence-charriere/go-app/v11/pkg/app"
+)
+
 type SolutionContext struct {
-	Input string
+	app.Context
+}
+
+func (sc *SolutionContext) Println(a ...any) {
+	sc.NewActionWithValue("console-println", fmt.Sprintln(a...))
 }
 
 type PartFn func(ctx *SolutionContext, input []string) int

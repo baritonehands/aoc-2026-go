@@ -32,7 +32,7 @@ func NewDay() *Day {
 }
 
 func (d *Day) RunDayParts(ctx app.Context, solution solutions.Solution, input string) {
-	solutionCtx := solutions.SolutionContext{}
+	solutionCtx := solutions.SolutionContext{ctx}
 	inputLines := strings.Split(input, "\n")
 
 	d.loading = true
@@ -58,13 +58,13 @@ func (d *Day) RunDayParts(ctx app.Context, solution solutions.Solution, input st
 
 		ctx.Dispatch(func(ctx app.Context) {
 			d.loading = false
-			ctx.NewActionWithValue("console-println", part1Output)
-			ctx.NewActionWithValue("console-println", part2Output)
+			solutionCtx.Println(part1Output)
+			solutionCtx.Println(part2Output)
 			for _, alternate := range alternates1Output {
-				ctx.NewActionWithValue("console-println", alternate)
+				solutionCtx.Println(alternate)
 			}
 			for _, alternate := range alternates2Output {
-				ctx.NewActionWithValue("console-println", alternate)
+				solutionCtx.Println(alternate)
 			}
 
 			ctx.Update()

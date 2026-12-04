@@ -2,8 +2,12 @@ package day3
 
 import (
 	_ "embed"
+	"fmt"
+	"maps"
 	"slices"
 
+	"github.com/BooleanCat/go-functional/v2/it"
+	"github.com/BooleanCat/go-functional/v2/it/op"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 )
@@ -51,6 +55,7 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 
 	// Rotation logic saw many duplicates, so had to eliminate them
 	seen := utils.Set[square]{}
+	dupRotationData := map[int]int{}
 	for point := range points {
 		for dxy := 1; dxy+point.X < maxX && dxy+point.Y < maxY; dxy++ {
 			tr := utils.Point{point.X + dxy, point.Y}
@@ -72,12 +77,17 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 				if points.Contains(tr) && points.Contains(bl) && points.Contains(br) {
 					sqPoints := [4]utils.Point{point, tr, bl, br}
 					slices.SortFunc(sqPoints[:], utils.PointCompareXY)
+					if seen.Contains(sqPoints) {
+						dupRotationData[rot]++
+					}
 					seen[sqPoints] = struct{}{}
 				}
 			}
 		}
 	}
 
+	fmt.Println(dupRotationData)
+	ctx.Println("Part2 Duplicates:", it.Fold(maps.Values(dupRotationData), op.Add, 0))
 	return len(seen)
 })
 
