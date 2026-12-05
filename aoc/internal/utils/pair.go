@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"cmp"
 	"fmt"
 	"iter"
 )
@@ -25,4 +26,8 @@ func Permutations[T any](input []T) iter.Seq[Pair[T]] {
 			}
 		}
 	}
+}
+
+func PairCompare[T cmp.Ordered](a Pair[T], b Pair[T]) int {
+	return cmp.Or(cmp.Compare(a.P1, b.P1), cmp.Compare(a.P2, b.P2))
 }
