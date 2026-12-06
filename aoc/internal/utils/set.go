@@ -11,8 +11,20 @@ import (
 
 type Set[T comparable] map[T]struct{}
 
+func NewSet[T comparable](items ...T) Set[T] {
+	ret := Set[T]{}
+	for _, item := range items {
+		ret[item] = struct{}{}
+	}
+	return ret
+}
+
 func SeqSet[I iter.Seq[T], T comparable](iter I) Set[T] {
 	return maps.Collect(it.Zip(iter, it.Repeat(struct{}{})))
+}
+
+func (s Set[T]) Add(value T) {
+	s[value] = struct{}{}
 }
 
 func (s Set[T]) String() string {
