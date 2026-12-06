@@ -28,4 +28,4 @@ serve:
 release:
 	rm -rf gh-pages/
 	go run -tags build aoc/cmd/ghpages/main.go
-	GOARCH=wasm GOOS=js go build -o $(BINARY_NAME) -ldflags='-s -w' aoc/cmd/app/main_wasm.go
+	GOARCH=wasm GOOS=js go build -o $(BINARY_NAME) -ldflags='-s -w' -trimpath aoc/cmd/app/main_wasm.go

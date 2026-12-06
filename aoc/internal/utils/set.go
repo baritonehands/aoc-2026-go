@@ -31,8 +31,12 @@ func (s Set[T]) String() string {
 	return fmt.Sprintf("%v", s.Values())
 }
 
+func (s Set[T]) Seq() iter.Seq[T] {
+	return maps.Keys(s)
+}
+
 func (s Set[T]) Values() []T {
-	return slices.Collect(maps.Keys(s))
+	return slices.Collect(s.Seq())
 }
 
 func (s Set[T]) Contains(v T) bool {

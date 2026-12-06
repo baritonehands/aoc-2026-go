@@ -155,16 +155,22 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 
 	var findVertex = func(vSet utils.Set[int], p utils.Point) int {
 		taken := utils.Set[int]{}
+		candidates := utils.Set[int]{}
 		for _, neighbor := range p.OrthogonalNeighbors(width-1, width-1) {
 			if grid[neighbor.Y][neighbor.X] != 0 {
 				taken.Add(grid[neighbor.Y][neighbor.X])
+				for _, candidate := range graph.Vertices[grid[neighbor.Y][neighbor.X]] {
+					if vSet.Contains(candidate) {
+						candidates.Add(candidate)
+					}
+				}
 			}
 		}
 
 		bestMatch := -1
 		bestMatchLen := -1
-		// Intersect the graph vertices with neighbors until we find the biggest match
-		for value := range vSet {
+		// Intersect the graph vertices with neighbors until we find the best match
+		for _, value := range slices.Sorted(candidates.Seq()) {
 			targets := utils.SeqSet(slices.Values(graph.Vertices[value])).Intersection(taken)
 			if len(targets) > 0 {
 				if bestMatch == -1 || bestMatchLen < len(targets) {
