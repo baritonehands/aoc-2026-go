@@ -1,13 +1,13 @@
 // -----------------------------------------------------------------------------
 // PWA
 // -----------------------------------------------------------------------------
-const cacheName = "app-" + "89f905c3245d341e52fe9e47c442be86b2011257";
+const cacheName = "app-" + "f47338d50249314b3dbe283dfdc7b35e9aa5fc5b";
 const resourcesToCache = ["https://raw.githubusercontent.com/maxence-charriere/go-app-docs/main/docs/web/icon.png","/aoc-2026-go/web/styles.css","/aoc-2026-go/web/app.wasm","/aoc-2026-go/wasm_exec.js","/aoc-2026-go/manifest.webmanifest","/aoc-2026-go/app.js","/aoc-2026-go/app.css","/aoc-2026-go"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     try {
-      console.log("installing app worker " + "89f905c3245d341e52fe9e47c442be86b2011257");
+      console.log("installing app worker " + "f47338d50249314b3dbe283dfdc7b35e9aa5fc5b");
       await installWorker();
       await self.skipWaiting();
     } catch (error) {
@@ -27,7 +27,7 @@ self.addEventListener("activate", (event) => {
     try {
       await deletePreviousCaches();
       await self.clients.claim();
-      console.log("app worker " + "89f905c3245d341e52fe9e47c442be86b2011257" + " is activated");
+      console.log("app worker " + "f47338d50249314b3dbe283dfdc7b35e9aa5fc5b" + " is activated");
     } catch (error) {
       console.error("error during activation:", error);
       throw error;
