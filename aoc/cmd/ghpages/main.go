@@ -82,7 +82,7 @@ func main() {
 			"<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/prismjs@1.30.0/themes/prism.min.css\">",
 			"<script src=\"https://cdn.jsdelivr.net/npm/prismjs@1.30.0/components/prism-core.min.js\" data-manual></script>",
 			"<script src=\"https://cdn.jsdelivr.net/npm/prismjs@1.30.0/plugins/autoloader/prism-autoloader.min.js\"></script>",
-			"<script src=\"/aoc-2026-go/web/prism_loader.js\" type=\"module\"></script>",
+			"<script src=\"/aoc-2026-go/web/prism_loader.js\" type=\"module\" defer></script>",
 		},
 	}, dayPages...)
 

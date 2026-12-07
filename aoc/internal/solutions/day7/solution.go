@@ -1,11 +1,15 @@
 package day7
 
 import (
+	"cmp"
 	_ "embed"
 	"fmt"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/BooleanCat/go-functional/v2/it"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils/trampoline"
@@ -112,7 +116,29 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	return 0
 })
 
-var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
+type matrixRow map[string]complex128
+
+// Add values of second matrix to this one in place
+func (r *matrixRow) add(m *matrixRow) {
+	allKeys := utils.SeqSet(it.Chain(maps.Keys(*r), maps.Keys(*m)))
+	for k := range allKeys {
+		(*r)[k] += (*m)[k]
+		if (*r)[k] == 0 {
+			delete(*r, k)
+		}
+	}
+}
+
+// Return new matrix of each value scaled by n
+func (r *matrixRow) scale(n complex128) *matrixRow {
+	ret := matrixRow{}
+	for k, v := range *r {
+		ret[k] = v * n
+	}
+	return &ret
+}
+
+var part2Incomplete = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
 	solved, inst := part1Impl(ctx, input)
 
 	hasRoot := utils.Set[string]{}
@@ -250,6 +276,108 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 
 	return 0
 })
+
+func part2(ctx *solutions.SolutionContext, input []string) int {
+	solved, inst := part1Impl(ctx, input)
+
+	matrix := make([]*matrixRow, 0, len(inst))
+	keyLookup := map[string][]*matrixRow{}
+	for _, loc := range solved {
+		if loc.pos != nil {
+			curRow := matrixRow{
+				loc.node: complex(1, 1),
+				"=":      complex(float64(loc.pos.X), float64(loc.pos.Y)),
+			}
+			matrix = append(matrix, &curRow)
+			keyLookup[loc.node] = append(keyLookup[loc.node], &curRow)
+		}
+	}
+	for _, loc := range inst {
+		if loc.from != nil {
+			// loc - from = X,Yi
+			curRow := matrixRow{
+				loc.node:    complex(1, 1),
+				(*loc.from): complex(-1, -1),
+				"=":         complex(float64(loc.distance.X), float64(loc.distance.Y)),
+			}
+			keyLookup[loc.node] = append(keyLookup[loc.node], &curRow)
+			matrix = append(matrix, &curRow)
+		} else if loc.between != nil {
+			// loc = (a + b) / 2
+			// 0 = 2 * loc - a - b
+			curRow := matrixRow{loc.node: complex(2, 2)}
+			keyLookup[loc.node] = append(keyLookup[loc.node], &curRow)
+			for _, mvar := range loc.between {
+				curRow[mvar] = complex(-1, -1)
+				keyLookup[mvar] = append(keyLookup[mvar], &curRow)
+			}
+			matrix = append(matrix, &curRow)
+		}
+	}
+
+	changed := true
+	swapped := false
+	i := 0
+	var result matrixRow = nil
+	for i = range 100 {
+		if !changed && !swapped {
+			fmt.Println("swapping to reverse")
+			swapped = true
+		} else if !changed && swapped {
+			for _, row := range matrix {
+				fmt.Println(*row)
+			}
+			break
+		} else {
+			x := keyLookup["X"]
+			if len(x) == 1 {
+				fmt.Println("x", *x[0])
+				if _, done := (*x[0])["="]; done {
+					result = *x[0]
+					break
+				}
+			}
+		}
+		slices.SortStableFunc(matrix, func(a, b *matrixRow) int {
+			ret := cmp.Compare(len(*b), len(*a))
+			if swapped {
+				ret = cmp.Compare(len(*a), len(*b))
+			}
+			return ret
+		})
+		fmt.Println("starting next walk", len(*matrix[0]))
+
+		changed = false
+		for _, reduceBy := range matrix {
+			key, _ := it.Find(maps.Keys(*reduceBy), func(k string) bool {
+				return k != "x"
+			})
+
+			toReduce := keyLookup[key]
+			for _, row := range toReduce {
+				rvar := (*reduceBy)[key]
+				if row != reduceBy {
+					fmt.Printf("reducing %p,%p\n", row, reduceBy)
+					fmt.Println("before", row)
+					curVar := (*row)[key]
+					row.add(reduceBy.scale(-curVar / rvar))
+					changed = true
+					fmt.Println("after", row)
+				}
+			}
+			keyLookup[key] = slices.DeleteFunc(keyLookup[key], func(row *matrixRow) bool {
+				_, found := (*row)[key]
+				return !found
+			})
+		}
+
+	}
+
+	fmt.Println(result)
+	fmt.Println(keyLookup["X"])
+
+	return i
+}
 
 //go:embed input.txt
 var input string

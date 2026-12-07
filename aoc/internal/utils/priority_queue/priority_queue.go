@@ -4,9 +4,11 @@ import (
 	"cmp"
 	"container/heap"
 	"fmt"
+	"iter"
 	"slices"
 
 	"github.com/BooleanCat/go-functional/v2/it"
+	"github.com/BooleanCat/go-functional/v2/it/itx"
 )
 
 // From: https://pkg.go.dev/container/heap@go1.23.2#pkg-overview, but genericized
@@ -23,11 +25,11 @@ type PriorityFunc[P cmp.Ordered, V any] func(value V) P
 
 type PriorityQueue[P cmp.Ordered, V any] struct {
 	base       PriorityQueueBase[P, V]
-	priorityFn PriorityFunc[P, V]
+	PriorityFn PriorityFunc[P, V]
 }
 
 func NewQueue[P cmp.Ordered, V any](priorityFn PriorityFunc[P, V], items ...V) PriorityQueue[P, V] {
-	ret := PriorityQueue[P, V]{base: make([]*Item[P, V], len(items)), priorityFn: priorityFn}
+	ret := PriorityQueue[P, V]{base: make([]*Item[P, V], len(items)), PriorityFn: priorityFn}
 	i := 0
 	for _, v := range items {
 		ret.base[i] = &Item[P, V]{
@@ -48,6 +50,14 @@ func (pq PriorityQueue[P, V]) String() string {
 }
 
 func (pq PriorityQueue[P, V]) Len() int { return len(pq.base) }
+
+func (pq PriorityQueue[P, V]) Seq() iter.Seq[V] {
+	return itx.FromSlice(pq.base).
+		Map(func(item *Item[P, V]) V {
+			return item.value
+		}).
+		Seq()
+}
 
 func (pq PriorityQueue[P, V]) Less(i, j int) bool {
 	// We want Pop to give us the highest, not lowest, priority so we use greater than here.
@@ -71,7 +81,7 @@ func (pq *PriorityQueue[P, V]) Push(x any) {
 func (pq *PriorityQueue[P, V]) Append(v V) {
 	heap.Push(pq, &Item[P, V]{
 		value:    v,
-		priority: pq.priorityFn(v),
+		priority: pq.PriorityFn(v),
 	})
 }
 
@@ -98,6 +108,6 @@ func (pq PriorityQueue[P, V]) Peek() V {
 // update modifies the priority and value of an Item in the queue.
 func (pq *PriorityQueue[P, V]) update(item *Item[P, V], value V) {
 	item.value = value
-	item.priority = pq.priorityFn(value)
+	item.priority = pq.PriorityFn(value)
 	heap.Fix(pq, item.index)
 }
