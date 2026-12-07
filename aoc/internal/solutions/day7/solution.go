@@ -16,7 +16,7 @@ type location struct {
 	between  *[2]string
 	distance *utils.Point
 	from     *string
-	derived  func() utils.Point
+	derived  func() utils.Bounce[utils.Point]
 }
 
 func parseLine(line string) location {
@@ -100,7 +100,6 @@ func part1Impl(ctx *solutions.SolutionContext, input []string) (map[string]locat
 		nextInst = []location{}
 	}
 
-	fmt.Println(solved)
 	return solved, inst
 }
 
@@ -115,75 +114,128 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
 	solved, inst := part1Impl(ctx, input)
 
+	hasRoot := utils.Set[string]{}
+	for _, loc := range inst {
+		hasRoot.Add(loc.node)
+	}
+
 	for i := range inst {
 		loc := &inst[i]
 
 		if loc.distance != nil {
-			loc.derived = func() utils.Point {
-				var fromPos utils.Point
-				if fromLoc, ok := solved[*loc.from]; ok {
+			if fromLoc, ok := solved[*loc.from]; ok {
+				loc.derived = func() utils.Bounce[utils.Point] {
+					var fromPos utils.Point
 					if fromLoc.pos != nil {
 						fromPos = *fromLoc.pos
+						return utils.Done(utils.Point{fromPos.X + loc.distance.X, fromPos.Y + loc.distance.Y})
 					} else {
-						fromPos = fromLoc.derived()
+						return utils.Call(func() utils.Bounce[utils.Point] {
+							fmt.Println("from")
+							fromPos = utils.Trampoline(fromLoc.derived())
+							return utils.Done(utils.Point{fromPos.X + loc.distance.X, fromPos.Y + loc.distance.Y})
+						})
 					}
 				}
-				return utils.Point{fromPos.X + loc.distance.X, fromPos.Y + loc.distance.Y}
 			}
 			solved[loc.node] = *loc
 		} else if loc.between != nil {
 
-			// Handle X
-			if loc.between[0] == "X" {
+			var betweenToPoint = func(aPos, bPos utils.Point) utils.Point {
+				locX := (aPos.X + bPos.X) / 2
+				locY := (aPos.Y + bPos.Y) / 2
+				return utils.Point{int(locX), int(locY)}
+			}
+
+			var reverseBetweenToPoint = func(aPos, bPos utils.Point) utils.Point {
+				locX := aPos.X*2 - bPos.X
+				locY := aPos.Y*2 - bPos.Y
+				return utils.Point{int(locX), int(locY)}
+			}
+
+			// Handle X and other orphan items
+			orphans := []string{}
+			if !hasRoot.Contains(loc.between[0]) {
+				orphans = append(orphans, loc.between[0])
+			}
+			if !hasRoot.Contains(loc.between[1]) {
+				orphans = append(orphans, loc.between[1])
+			}
+
+			for _, orphan := range orphans {
 				origLoc := loc
+				fmt.Println("between X start", loc, solved[orphan])
 				nodeX := location{node: "X"}
-				nodeX.derived = func() utils.Point {
+				nodeX.derived = func() utils.Bounce[utils.Point] {
+					a := origLoc
+					b := solved[orphan]
 					// SCPTNS is between X and HSGQ
 					//
 					// Simplify
 					// A.x = (X.x + B.x) / 2
 					// A.x * 2 - B.x = X.x
-					var aPos, bPos utils.Point
-					a, aOk := solved[origLoc.node]
-					b, bOk := solved[origLoc.between[1]]
-					if aOk && bOk {
-						if a.pos != nil {
-							aPos = *a.pos
-						} else {
-							aPos = a.derived()
-						}
-						if b.pos != nil {
-							bPos = *b.pos
-						} else {
-							bPos = b.derived()
-						}
+
+					if a.pos != nil && b.pos != nil {
+						aPos := *a.pos
+						bPos := *b.pos
+						return utils.Done(reverseBetweenToPoint(aPos, bPos))
+					} else if a.pos != nil {
+						aPos := *a.pos
+						return utils.Call(func() utils.Bounce[utils.Point] {
+							fmt.Println("x between w/a")
+							bPos := utils.Trampoline(b.derived())
+							return utils.Done(reverseBetweenToPoint(aPos, bPos))
+						})
+					} else if b.pos != nil {
+						bPos := *b.pos
+						return utils.Call(func() utils.Bounce[utils.Point] {
+							fmt.Println("x between w/b")
+							aPos := utils.Trampoline(b.derived())
+							return utils.Done(reverseBetweenToPoint(aPos, bPos))
+						})
+					} else {
+						return utils.Call(func() utils.Bounce[utils.Point] {
+							fmt.Println("x between w/neither", a.node, b.node)
+							aPos := utils.Trampoline(a.derived())
+							bPos := utils.Trampoline(b.derived())
+							return utils.Done(reverseBetweenToPoint(aPos, bPos))
+						})
 					}
-					locX := aPos.X*2 - bPos.X
-					locY := aPos.Y*2 - bPos.Y
-					return utils.Point{int(locX), int(locY)}
+
 				}
-				solved["X"] = nodeX
+				fmt.Println("between X end", nodeX)
+				solved[orphan] = nodeX
 			}
 
-			loc.derived = func() utils.Point {
-				var aPos, bPos utils.Point
-				a, aOk := solved[loc.between[0]]
-				b, bOk := solved[loc.between[1]]
-				if aOk && bOk {
-					if a.pos != nil {
-						aPos = *a.pos
-					} else {
-						aPos = a.derived()
-					}
-					if b.pos != nil {
-						bPos = *b.pos
-					} else {
-						bPos = b.derived()
-					}
+			loc.derived = func() utils.Bounce[utils.Point] {
+				a := solved[loc.between[0]]
+				b := solved[loc.between[1]]
+				if a.pos != nil && b.pos != nil {
+					aPos := *a.pos
+					bPos := *b.pos
+					return utils.Done(betweenToPoint(aPos, bPos))
+				} else if a.pos != nil {
+					aPos := *a.pos
+					return utils.Call(func() utils.Bounce[utils.Point] {
+						fmt.Println("between w/a")
+						bPos := utils.Trampoline(b.derived())
+						return utils.Done(betweenToPoint(aPos, bPos))
+					})
+				} else if b.pos != nil {
+					bPos := *b.pos
+					return utils.Call(func() utils.Bounce[utils.Point] {
+						fmt.Println("between w/b", a.node, b.node)
+						aPos := utils.Trampoline(a.derived())
+						return utils.Done(betweenToPoint(aPos, bPos))
+					})
+				} else {
+					return utils.Call(func() utils.Bounce[utils.Point] {
+						fmt.Println("between w/neither", a.node, b.node)
+						aPos := utils.Trampoline(a.derived())
+						bPos := utils.Trampoline(b.derived())
+						return utils.Done(betweenToPoint(aPos, bPos))
+					})
 				}
-				locX := (aPos.X + bPos.X) / 2
-				locY := (aPos.Y + bPos.Y) / 2
-				return utils.Point{int(locX), int(locY)}
 			}
 			solved[loc.node] = *loc
 		} else {
@@ -192,7 +244,8 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	}
 
 	x, ok := solved["X"]
-	fmt.Println(x.derived(), ok)
+	fmt.Println(x, ok)
+	fmt.Println(utils.Trampoline(x.derived()), ok)
 
 	return 0
 })
