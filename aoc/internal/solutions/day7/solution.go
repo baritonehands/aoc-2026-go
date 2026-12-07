@@ -2,15 +2,198 @@ package day7
 
 import (
 	_ "embed"
+	"fmt"
+	"strconv"
+	"strings"
 
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 )
 
+type location struct {
+	node     string
+	pos      *utils.Point
+	between  *[2]string
+	distance *utils.Point
+	from     *string
+	derived  func() utils.Point
+}
+
+func parseLine(line string) location {
+	parts := strings.Split(line, " ")
+	node := parts[0]
+	ret := location{node: node}
+	if parts[2] == "at" {
+		pointParts := strings.Split(parts[3], ",")
+		x, _ := strconv.Atoi(pointParts[0])
+		y, _ := strconv.Atoi(pointParts[1])
+		ret.pos = &utils.Point{x, y}
+	} else if parts[2] == "between" {
+		ret.between = &[2]string{parts[3], parts[5]}
+	} else {
+		pointParts := strings.Split(parts[2], ",")
+		x, _ := strconv.Atoi(pointParts[0])
+		y, _ := strconv.Atoi(pointParts[1])
+		fromNode := parts[4]
+		ret.from = &fromNode
+		ret.distance = &utils.Point{x, y}
+	}
+	return ret
+}
+
+func part1Impl(ctx *solutions.SolutionContext, input []string) (map[string]location, []location) {
+	inst := []location{}
+	for _, line := range input {
+		inst = append(inst, parseLine(line))
+	}
+
+	nextInst := []location{}
+	solved := map[string]location{}
+	for _, loc := range inst {
+		if loc.pos != nil {
+			solved[loc.node] = loc
+		} else {
+			nextInst = append(nextInst, loc)
+		}
+	}
+	inst = nextInst
+	nextInst = []location{}
+
+	changed := true
+	for {
+		if len(inst) == 0 || !changed {
+			break
+		}
+
+		changed = false
+		for _, loc := range inst {
+
+			if loc.distance != nil {
+				if fromLoc, ok := solved[*loc.from]; ok {
+					loc.pos = &utils.Point{fromLoc.pos.X + loc.distance.X, fromLoc.pos.Y + loc.distance.Y}
+					if _, found := solved[loc.node]; found {
+						fmt.Println("duplicate from")
+					}
+					solved[loc.node] = loc
+					changed = true
+				} else {
+					nextInst = append(nextInst, loc)
+				}
+			} else if loc.between != nil {
+				a, aOk := solved[loc.between[0]]
+				b, bOk := solved[loc.between[1]]
+				if aOk && bOk {
+					locX := (b.pos.X + a.pos.X) / 2
+					locY := (b.pos.Y + a.pos.Y) / 2
+					loc.pos = &utils.Point{int(locX), int(locY)}
+					if _, found := solved[loc.node]; found {
+						fmt.Println("duplicate between")
+					}
+					solved[loc.node] = loc
+					changed = true
+				} else {
+					nextInst = append(nextInst, loc)
+				}
+			}
+		}
+		inst = nextInst
+		nextInst = []location{}
+	}
+
+	fmt.Println(solved)
+	return solved, inst
+}
+
 var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
+	solved, _ := part1Impl(ctx, input)
+
+	shovel := solved["SHOVEL"]
+	ctx.Println(*shovel.pos)
 	return 0
 })
 
 var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
+	solved, inst := part1Impl(ctx, input)
+
+	for i := range inst {
+		loc := &inst[i]
+
+		if loc.distance != nil {
+			loc.derived = func() utils.Point {
+				var fromPos utils.Point
+				if fromLoc, ok := solved[*loc.from]; ok {
+					if fromLoc.pos != nil {
+						fromPos = *fromLoc.pos
+					} else {
+						fromPos = fromLoc.derived()
+					}
+				}
+				return utils.Point{fromPos.X + loc.distance.X, fromPos.Y + loc.distance.Y}
+			}
+			solved[loc.node] = *loc
+		} else if loc.between != nil {
+
+			// Handle X
+			if loc.between[0] == "X" {
+				origLoc := loc
+				nodeX := location{node: "X"}
+				nodeX.derived = func() utils.Point {
+					// SCPTNS is between X and HSGQ
+					//
+					// Simplify
+					// A.x = (X.x + B.x) / 2
+					// A.x * 2 - B.x = X.x
+					var aPos, bPos utils.Point
+					a, aOk := solved[origLoc.node]
+					b, bOk := solved[origLoc.between[1]]
+					if aOk && bOk {
+						if a.pos != nil {
+							aPos = *a.pos
+						} else {
+							aPos = a.derived()
+						}
+						if b.pos != nil {
+							bPos = *b.pos
+						} else {
+							bPos = b.derived()
+						}
+					}
+					locX := aPos.X*2 - bPos.X
+					locY := aPos.Y*2 - bPos.Y
+					return utils.Point{int(locX), int(locY)}
+				}
+				solved["X"] = nodeX
+			}
+
+			loc.derived = func() utils.Point {
+				var aPos, bPos utils.Point
+				a, aOk := solved[loc.between[0]]
+				b, bOk := solved[loc.between[1]]
+				if aOk && bOk {
+					if a.pos != nil {
+						aPos = *a.pos
+					} else {
+						aPos = a.derived()
+					}
+					if b.pos != nil {
+						bPos = *b.pos
+					} else {
+						bPos = b.derived()
+					}
+				}
+				locX := (aPos.X + bPos.X) / 2
+				locY := (aPos.Y + bPos.Y) / 2
+				return utils.Point{int(locX), int(locY)}
+			}
+			solved[loc.node] = *loc
+		} else {
+			fmt.Println("underived", loc.node)
+		}
+	}
+
+	x, ok := solved["X"]
+	fmt.Println(x.derived(), ok)
+
 	return 0
 })
 
