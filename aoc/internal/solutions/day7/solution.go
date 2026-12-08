@@ -222,8 +222,12 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 		}
 	}
 
-	//fmt.Println(pivotRows["X"])
-	//fmt.Println(vars)
+	// Check for inconsistent system (0 = non-zero RHS in leftover rows)
+	for _, r := range matrix {
+		if cmplx.Abs(r.sum) > epsilon {
+			panic(fmt.Errorf("inconsistent system: residual %v", r.sum))
+		}
+	}
 
 	solution := make(map[string]complex128, len(vars))
 	for _, v := range slices.Backward(vars) {
