@@ -6,8 +6,9 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/BooleanCat/go-functional/v2/it/itx"
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/solutions"
-	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
+	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils/trampoline"
 )
 
 const startPrefix = "Password start: "
@@ -23,7 +24,6 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	password := seed
 	for step := 1; len(password) < start+length; step++ {
 		toCopy := []byte(password[pos : pos+step])
-		fmt.Println(string(toCopy), password)
 
 		slices.Reverse(toCopy)
 		password += string(toCopy)
@@ -43,33 +43,39 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	length, _ := strconv.Atoi(input[2][(len(lengthPrefix)):])
 	fmt.Println(seed, start, length)
 
-	sum := 0
-	n := 0
-	for ; sum < passwordLengthFactor; n++ {
-		sum += n
+	start += passwordLengthFactor
+
+	// Length of string after n steps
+	lengthAfter := func(n int) int {
+		return len(seed) + (n * (n + 1) / 2)
 	}
 
-	buffer := utils.NewRingBuffer[byte](n + 1000)
-	buffer.PushAll(slices.Values([]byte(seed)))
-	pos := 0
-	bytesCopied := buffer.Len()
-	thrownAway := 0
-	for step := 1; buffer.Len() < buffer.Cap(); step++ {
-		toCopy := buffer.PeekNBackward(step)
-		buffer.PushAll(toCopy)
-		bytesCopied += step
-		buffer.DiscardN(step - pos) // Throw away
-		thrownAway += step - pos
+	allNums := itx.NaturalNumbers[int]().Drop(1)
 
-		pos += 1
-
-		if step > 100_000 {
-			break
+	// Stole this logic from another solution, recursively walk backwards to the correct character
+	var letterAt func(i int) trampoline.Bounce[byte]
+	letterAt = func(i int) trampoline.Bounce[byte] {
+		if i < len(seed) {
+			return trampoline.Done(seed[i])
 		}
+		n, _ := allNums.Find(func(v int) bool {
+			return lengthAfter(v) > i
+		})
+		offset := i - lengthAfter(n-1)
+		return trampoline.Call(func() trampoline.Bounce[byte] {
+			return letterAt(2*n - 2 - offset)
+		})
 	}
-	fmt.Println(pos, bytesCopied, thrownAway, buffer.Len())
 
-	return n
+	password := string(itx.NaturalNumbers[int]().
+		Take(uint(length)).
+		Map(func(v int) byte {
+			return trampoline.Trampoline(letterAt(start - 1 + v))
+		}).
+		Collect())
+	ctx.Println(password)
+
+	return 0
 })
 
 //go:embed input.txt
