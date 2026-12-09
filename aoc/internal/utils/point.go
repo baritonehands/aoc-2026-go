@@ -48,6 +48,10 @@ func (p Point) AllNeighbors(xMax, yMax int) []Point {
 	return ret
 }
 
+func (p Point) Add(delta Point) Point {
+	return Point{p.X + delta.X, p.Y + delta.Y}
+}
+
 func PointCompareYX(p1 Point, p2 Point) int {
 	return cmp.Or(cmp.Compare(p1.Y, p2.Y), cmp.Compare(p1.X, p2.X))
 }

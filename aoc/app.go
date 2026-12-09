@@ -40,6 +40,7 @@ func (r *Root) Render() app.UI {
 			r.nav,
 			r.day,
 		),
+		app.Script().Src("/aoc-2026-go/web/prism_loader.js").Type("module").Defer(true),
 	)
 }
 
