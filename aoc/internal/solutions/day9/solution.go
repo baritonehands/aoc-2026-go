@@ -11,13 +11,13 @@ import (
 	"github.com/baritonehands/aoc-2026-go/aoc/internal/utils"
 )
 
-var connections = map[string][]utils.Point{
-	"F": {{0, 1}, {1, 0}},
-	"7": {{0, 1}, {-1, 0}},
-	"L": {{0, -1}, {1, 0}},
-	"J": {{0, -1}, {1, 0}},
-	"-": {{1, 0}, {-1, 0}},
-	"|": {{0, -1}, {0, 1}},
+var connections = map[string]utils.Set[utils.Point]{
+	"F": utils.NewSet(utils.Point{0, 1}, utils.Point{1, 0}),
+	"7": utils.NewSet(utils.Point{0, 1}, utils.Point{-1, 0}),
+	"L": utils.NewSet(utils.Point{0, -1}, utils.Point{1, 0}),
+	"J": utils.NewSet(utils.Point{0, -1}, utils.Point{-1, 0}),
+	"-": utils.NewSet(utils.Point{1, 0}, utils.Point{-1, 0}),
+	"|": utils.NewSet(utils.Point{0, -1}, utils.Point{0, 1}),
 }
 
 type sparseGrid struct {
@@ -42,17 +42,25 @@ func (s sparseGrid) String() string {
 	return strings.Join(lines, "\n")
 }
 
+func pointsAdd(s utils.Set[utils.Point], p utils.Point) utils.Set[utils.Point] {
+	return utils.SeqSet(itx.From(s.Seq()).Map(p.Add).Seq())
+}
+
 func isConnectable(grid sparseGrid, p1, p2 utils.Point, possibleValue string) bool {
 	// We know p1 is empty
 	cell2, found2 := grid.taken[p2]
+
 	// Points overlap
-	cell1Neighbors := utils.SeqSet(itx.FromSlice(connections[possibleValue]).Map(p1.Add).Seq())
+	cell1Neighbors := pointsAdd(connections[possibleValue], p1)
 	if !found2 {
-		return cell1Neighbors.Contains(p2)
+		return (p2.X >= 0 && p2.Y >= 0 && p2.X < grid.maxX && p2.Y < grid.maxY)
 	}
-	cell2Neighbors := utils.SeqSet(itx.FromSlice(connections[cell2]).Map(p2.Add).Seq())
-	fmt.Println("connectable", p1, possibleValue, cell1Neighbors, p2, cell2, cell2Neighbors)
-	return cell1Neighbors.Contains(p2) && cell2Neighbors.Contains(p1)
+	if cell2 == "#" {
+		return !cell1Neighbors.Contains(p2)
+	}
+	cell2Neighbors := pointsAdd(connections[cell2], p2)
+	return (cell1Neighbors.Contains(p2) && cell2Neighbors.Contains(p1)) ||
+		(!cell1Neighbors.Contains(p2) && !cell2Neighbors.Contains(p1))
 }
 
 func possibilities(grid sparseGrid, p utils.Point) []string {
@@ -61,20 +69,40 @@ func possibilities(grid sparseGrid, p utils.Point) []string {
 	}
 
 	ret := []string{}
-	for possibleCell, points := range connections {
-		if it.All(itx.FromSlice(points).Map(func(nDelta utils.Point) bool {
-			neighbor := p.Add(nDelta)
-			if neighbor.X < 0 || neighbor.Y < 0 || neighbor.X >= grid.maxX || neighbor.Y >= grid.maxY {
-				return false
-			}
-			fmt.Println("possibilities", possibleCell, p, neighbor)
+	for possibleCell, cDeltas := range connections {
+		connection := pointsAdd(cDeltas, p)
+		neighbors := p.OrthogonalNeighbors(grid.maxX, grid.maxY, true)
+
+		allConnectable := it.All(itx.FromSlice(connection.Values()).Map(func(neighbor utils.Point) bool {
 			return isConnectable(grid, p, neighbor, possibleCell)
-		}).Seq()) {
-			fmt.Println("adding", possibleCell)
+		}).Seq())
+
+		nonConnectingNeighbors := itx.FromSlice(neighbors).Exclude(connection.Contains).Collect()
+		ncnNotConnectable := it.All(itx.FromSlice(nonConnectingNeighbors).Map(func(neighbor utils.Point) bool {
+			cell, found := grid.taken[neighbor]
+			neighborConnections := pointsAdd(connections[grid.taken[neighbor]], neighbor)
+			return !found || cell == "#" || !neighborConnections.Contains(p)
+		}))
+
+		if allConnectable && ncnNotConnectable {
 			ret = append(ret, possibleCell)
 		}
 	}
+
 	return ret
+}
+
+func positionFactor(grid sparseGrid, p utils.Point) int {
+	return 1 + p.Y + p.X*1000
+}
+
+var scores = map[string]int{
+	"|": 2,
+	"-": 3,
+	"F": 5,
+	"7": 7,
+	"L": 11,
+	"J": 13,
 }
 
 var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
@@ -114,7 +142,6 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 				p := utils.Point{X: x, Y: y}
 
 				chars := possibilities(grid, p)
-				fmt.Println("all possibilities", p, chars)
 				if len(chars) == 1 {
 					grid.taken[p] = chars[0]
 					changed = true
@@ -122,11 +149,17 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 			}
 		}
 	}
+	fmt.Println("Done deducing")
 
-	fmt.Println(possibilities(grid, utils.Point{X: 1, Y: 0}))
+	ret := 0
+	for point := range grid.taken {
+		ch := grid.taken[point]
+		score := scores[ch]
+		ret += score * positionFactor(grid, point)
+	}
 
 	ctx.Println(grid)
-	return 0
+	return ret
 })
 
 var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {

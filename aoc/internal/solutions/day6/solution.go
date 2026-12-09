@@ -156,7 +156,7 @@ var part2 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	var findVertex = func(vSet utils.Set[int], p utils.Point) int {
 		taken := utils.Set[int]{}
 		candidates := utils.Set[int]{}
-		for _, neighbor := range p.OrthogonalNeighbors(width-1, width-1) {
+		for _, neighbor := range p.OrthogonalNeighbors(width-1, width-1, true) {
 			if grid[neighbor.Y][neighbor.X] != 0 {
 				taken.Add(grid[neighbor.Y][neighbor.X])
 				for _, candidate := range graph.Vertices[grid[neighbor.Y][neighbor.X]] {

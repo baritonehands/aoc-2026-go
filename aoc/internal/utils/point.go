@@ -14,25 +14,25 @@ func (p Point) String() string {
 	return fmt.Sprintf("(%d,%d)", p.X, p.Y)
 }
 
-func (p Point) OrthogonalNeighbors(xMax, yMax int) []Point {
+func (p Point) OrthogonalNeighbors(xMax, yMax int, checkBoundaries bool) []Point {
 	ret := make([]Point, 0, 4)
-	if p.X < xMax {
+	if !checkBoundaries || p.X < xMax {
 		ret = append(ret, Point{p.X + 1, p.Y})
 	}
-	if p.Y < yMax {
+	if !checkBoundaries || p.Y < yMax {
 		ret = append(ret, Point{p.X, p.Y + 1})
 	}
-	if p.X > 0 {
+	if !checkBoundaries || p.X > 0 {
 		ret = append(ret, Point{p.X - 1, p.Y})
 	}
-	if p.Y > 0 {
+	if !checkBoundaries || p.Y > 0 {
 		ret = append(ret, Point{p.X, p.Y - 1})
 	}
 	return ret
 }
 
 func (p Point) AllNeighbors(xMax, yMax int) []Point {
-	ret := p.OrthogonalNeighbors(xMax, yMax)
+	ret := p.OrthogonalNeighbors(xMax, yMax, true)
 	if p.X < xMax && p.Y < yMax {
 		ret = append(ret, Point{p.X + 1, p.Y + 1})
 	}
