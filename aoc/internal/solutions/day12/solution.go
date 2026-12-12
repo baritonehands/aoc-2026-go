@@ -3,7 +3,9 @@ package day12
 import (
 	_ "embed"
 	"fmt"
+	"maps"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/BooleanCat/go-functional/v2/it/itx"
@@ -19,14 +21,31 @@ type Room struct {
 	mundane   Map
 }
 
-func (r *Room) OrthogonalNeighbors(p utils.Point) []utils.Point {
-	//TODO implement me
-	panic("implement me")
+var entryToPoint = map[utils.Point]utils.Point{
+	utils.Point{X: 4, Y: 2}: {X: 1, Y: 0},
+	utils.Point{X: 2, Y: 4}: {X: 0, Y: 1},
+	utils.Point{X: 0, Y: 2}: {X: -1, Y: 0},
+	utils.Point{X: 2, Y: 0}: {X: 0, Y: -1},
 }
 
-func (r *Room) Score(point utils.Point) int {
-	//TODO implement me
-	panic("implement me")
+func (r Room) OrthogonalNeighbors(p utils.Point) []utils.Point {
+	fmt.Println("neighbors of", p)
+	name := r.recursive[p.Y][p.X]
+	otherRoom := rooms[string(name)]
+	ret := []utils.Point{}
+	if ends, found := otherRoom.mundane.paths[pointToEntry[p]]; found && len(ends) > 0 {
+		ret = append(ret, p)
+	}
+	return ret
+}
+
+func (r Room) Weight(from, to utils.Point) int {
+	diff := utils.Point{X: to.X - from.X, Y: to.Y - from.Y}
+	fromMap := r.mundane.paths[pointToEntry[diff]]
+	if toWeight, found := fromMap[pointToEntry[diff]]; found {
+		return toWeight
+	}
+	return math.MaxInt
 }
 
 type Map struct {
@@ -41,7 +60,7 @@ func (s *Map) OrthogonalNeighbors(p utils.Point) []utils.Point {
 		Collect()
 }
 
-func (s *Map) Score(point utils.Point) int {
+func (s *Map) Weight(from, to utils.Point) int {
 	return 1
 }
 
@@ -77,12 +96,12 @@ func walkPath(cameFrom map[utils.Point]utils.Point, current utils.Point) []utils
 
 type Pathfinder interface {
 	OrthogonalNeighbors(p utils.Point) []utils.Point
-	Score(utils.Point) int
+	Weight(from, to utils.Point) int
 }
 
-func findPath(pf Pathfinder, start, dest utils.Point) int {
+func findPath(pf Pathfinder, start, dest utils.Point) []utils.Point {
 	fScore := map[utils.Point]int{start: math.MaxInt}
-	fScoreFn := func(p utils.Point) int { return fScore[dest] + pf.Score(p) }
+	fScoreFn := func(p utils.Point) int { return fScore[dest] + 1 }
 	openSet := pq.NewQueue[int, utils.Point](fScoreFn, start)
 
 	cameFrom := map[utils.Point]utils.Point{}
@@ -98,13 +117,14 @@ func findPath(pf Pathfinder, start, dest utils.Point) int {
 		if current == dest {
 			// Walk path
 			path := walkPath(cameFrom, current)
-			return len(path) + 1
+			slices.Reverse(path)
+			return append(path, current)
 		} else {
 			openSet.Poll()
 
 			// For each neighbor of current
 			for _, neighbor := range pf.OrthogonalNeighbors(current) {
-				g := gScore[current] + 1
+				g := gScore[current] + pf.Weight(current, neighbor)
 				gState, found := gScore[neighbor]
 				if !found || g < gState {
 					cameFrom[neighbor] = current
@@ -115,7 +135,7 @@ func findPath(pf Pathfinder, start, dest utils.Point) int {
 			}
 		}
 	}
-	return -1
+	return nil
 }
 
 func (r *Map) findPaths() map[utils.Point]map[utils.Point]int {
@@ -130,9 +150,9 @@ func (r *Map) findPaths() map[utils.Point]map[utils.Point]int {
 				continue
 			}
 
-			pathLen := findPath(r, start, dest)
-			if pathLen != -1 {
-				ret[start][dest] = pathLen
+			path := findPath(r, start, dest)
+			if path != nil {
+				ret[start][dest] = len(path)
 			}
 		}
 	}
@@ -170,6 +190,34 @@ func (e Expansion) toGrid() Grid {
 		}
 	}
 	return ret
+}
+
+func (e Expansion) OrthogonalNeighbors(p utils.Point) []utils.Point {
+	fmt.Println("neighbors of", p)
+	room := e[p.Y][p.X]
+	return slices.Collect[utils.Point](itx.From2(maps.All(room.mundane.paths)).
+		Filter(func(point utils.Point, m map[utils.Point]int) bool {
+			return len(m) > 0
+		}).
+		Left().Seq(),
+	)
+}
+
+var pointToEntry = map[utils.Point]utils.Point{
+	utils.Point{X: 1, Y: 0}:  {X: 4, Y: 2},
+	utils.Point{X: 0, Y: 1}:  {X: 2, Y: 4},
+	utils.Point{X: -1, Y: 0}: {X: 0, Y: 2},
+	utils.Point{X: 0, Y: -1}: {X: 2, Y: 0},
+}
+
+func (e Expansion) Weight(from, to utils.Point) int {
+	fromRoom := e[from.Y][from.X]
+	diff := utils.Point{X: to.X - from.X, Y: to.Y - from.Y}
+	fromMap := fromRoom.mundane.paths[pointToEntry[diff]]
+	if toWeight, found := fromMap[pointToEntry[diff]]; found {
+		return toWeight
+	}
+	return math.MaxInt
 }
 
 func parseGrid(lines []string) []string {
@@ -226,13 +274,15 @@ func parseInput(lines []string) map[string]Room {
 	return ret
 }
 
+var rooms map[string]Room
+
 var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string) int {
-	rooms := parseInput(input)
+	rooms = parseInput(input)
 	startRoom := rooms["T"]
-	disp := startRoom.recursive.expandRecursive(rooms).toGrid()
-	for _, row := range disp {
-		ctx.Println(row)
-	}
+	//disp := startRoom.recursive.expandRecursive(rooms)
+	//for _, row := range disp.toGrid() {
+	//	ctx.Println(row)
+	//}
 	//exp2 := disp.expandRecursive(rooms).toGrid()
 	//for _, row := range exp2 {
 	//	ctx.Println(len(row), row)
@@ -241,13 +291,15 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 	//for _, row := range exp3 {
 	//	ctx.Println(len(row), row)
 	//}
-	fmt.Println("startRoom", startRoom.mundane)
+	ctx.Println("startRoom", startRoom.recursive)
 	for name, room := range rooms {
 		for start, paths := range room.mundane.paths {
 			ctx.Println(name, start, paths)
 		}
 	}
 
+	recursiveStarts := utils.Set[utils.Point]{}
+	recursiveEnds := utils.Set[utils.Point]{}
 	starts := utils.Set[utils.Point]{}
 	ends := utils.Set[utils.Point]{}
 	for topY, topRow := range startRoom.recursive {
@@ -257,20 +309,30 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 			for y := range mundane.yMax {
 				for x := range mundane.xMax {
 					topP := utils.Point{
-						topY*mundane.yMax + y,
-						topX*mundane.xMax + x,
+						topX,
+						topY,
 					}
 					p := utils.Point{x, y}
 					if topX == 0 && x == 0 && mundane.doors.Contains(p) {
-						starts.Add(topP)
+						recursiveStarts.Add(topP)
+						starts.Add(p)
 					} else if topX == mundane.xMax-1 && x == mundane.xMax-1 && mundane.doors.Contains(p) {
-						ends.Add(topP)
+						recursiveEnds.Add(topP)
+						ends.Add(p)
 					}
 				}
 			}
 		}
 	}
-	ctx.Println(starts, ends)
+	ctx.Println(recursiveStarts, recursiveEnds)
+
+	ctx.Println(startRoom.OrthogonalNeighbors(utils.Point{X: 0, Y: 0}))
+
+	for start := range recursiveStarts {
+		for end := range recursiveEnds {
+			fmt.Println("path", findPath(startRoom, start, end))
+		}
+	}
 
 	return 0
 })
