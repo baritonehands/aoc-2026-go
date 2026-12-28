@@ -123,7 +123,7 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 		if loc.pos != nil {
 			curRow := matrixRow{
 				vals: map[string]complex128{
-					loc.node: complex(1, 1),
+					loc.node: complex(1, 0),
 				},
 				sum: complex(float64(loc.pos.X), float64(loc.pos.Y)),
 			}
@@ -135,8 +135,8 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 			// loc - from = X,Yi
 			curRow := matrixRow{
 				vals: map[string]complex128{
-					loc.node:    complex(1, 1),
-					(*loc.from): complex(-1, -1),
+					loc.node:    complex(1, 0),
+					(*loc.from): complex(-1, 0),
 				},
 				sum: complex(float64(loc.distance.X), float64(loc.distance.Y)),
 			}
@@ -145,10 +145,10 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 			// loc = (a + b) / 2
 			// 0 = 2 * loc - a - b
 			curRow := matrixRow{vals: map[string]complex128{
-				loc.node: complex(2, 2),
+				loc.node: complex(2, 0),
 			}}
 			for _, mvar := range loc.between {
-				curRow.vals[mvar] = complex(-1, -1)
+				curRow.vals[mvar] = complex(-1, 0)
 			}
 			matrix = append(matrix, curRow)
 		} else {
@@ -198,7 +198,7 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 		for k, val := range pivot.vals {
 			pivot.vals[k] = val / pivotVal
 		}
-		fmt.Println("normalized", pivot, pivotVal)
+		fmt.Println("normalized", pivot, pivotVal, pivot.sum/pivotVal)
 		pivot.sum /= pivotVal
 
 		// Eliminate variable `v` from all remaining rows
@@ -210,7 +210,13 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 			}
 
 			for k, pVal := range pivot.vals {
-				updated := matrix[i].vals[k] - factor*pVal
+				if k == v {
+					continue
+				}
+				// We must also consider that matrix[i].vals[k] might not exist
+				// if it wasn't already in the map.
+				currentVal := matrix[i].vals[k]
+				updated := currentVal - factor*pVal
 				if cmplx.Abs(updated) < epsilon {
 					delete(matrix[i].vals, k) // Keep map sparse
 				} else {
@@ -218,6 +224,9 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 				}
 			}
 			matrix[i].sum -= factor * pivot.sum
+			if cmplx.Abs(matrix[i].sum) < epsilon {
+				matrix[i].sum = 0
+			}
 			delete(matrix[i].vals, v)
 		}
 	}
@@ -227,6 +236,7 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 		if cmplx.Abs(r.sum) > epsilon {
 			panic(fmt.Errorf("inconsistent system: residual %v", r.sum))
 		}
+
 	}
 
 	solution := make(map[string]complex128, len(vars))
@@ -239,6 +249,9 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 
 		sum := pivot.sum
 		for k, val := range pivot.vals {
+			if v == "X" {
+				fmt.Println("x solution", k, v, pivot, sum, val, solution[k])
+			}
 			if k != v {
 				sum -= val * solution[k]
 			}
@@ -246,7 +259,7 @@ func part2(ctx *solutions.SolutionContext, input []string) int {
 		solution[v] = sum
 	}
 
-	fmt.Println(solution["X"])
+	ctx.Println("part2", solution["X"]*-2)
 
 	return 0
 }
