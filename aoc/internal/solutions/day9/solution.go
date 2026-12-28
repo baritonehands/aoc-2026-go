@@ -59,8 +59,7 @@ func isConnectable(grid sparseGrid, p1, p2 utils.Point, possibleValue string) bo
 		return !cell1Neighbors.Contains(p2)
 	}
 	cell2Neighbors := pointsAdd(connections[cell2], p2)
-	return (cell1Neighbors.Contains(p2) && cell2Neighbors.Contains(p1)) ||
-		(!cell1Neighbors.Contains(p2) && !cell2Neighbors.Contains(p1))
+	return cell1Neighbors.Contains(p2) && cell2Neighbors.Contains(p1)
 }
 
 func possibilities(grid sparseGrid, p utils.Point) []string {
@@ -80,8 +79,14 @@ func possibilities(grid sparseGrid, p utils.Point) []string {
 		nonConnectingNeighbors := itx.FromSlice(neighbors).Exclude(connection.Contains).Collect()
 		ncnNotConnectable := it.All(itx.FromSlice(nonConnectingNeighbors).Map(func(neighbor utils.Point) bool {
 			cell, found := grid.taken[neighbor]
-			neighborConnections := pointsAdd(connections[grid.taken[neighbor]], neighbor)
-			return !found || cell == "#" || !neighborConnections.Contains(p)
+			if !found {
+				return true
+			}
+			if cell == "#" {
+				return true
+			}
+			neighborConnections := pointsAdd(connections[cell], neighbor)
+			return !neighborConnections.Contains(p)
 		}))
 
 		if allConnectable && ncnNotConnectable {
@@ -116,15 +121,16 @@ var part1 = solutions.PartFn(func(ctx *solutions.SolutionContext, input []string
 		for x := range line {
 			if line[x] != '.' {
 				grid.taken[utils.Point{X: x, Y: y}] = line[x : x+1]
-			}
-			if x == 0 && y == 0 {
-				grid.taken[utils.Point{X: x, Y: y}] = "F"
-			} else if x == 0 && y == len(input)-1 {
-				grid.taken[utils.Point{X: x, Y: y}] = "L"
-			} else if x == len(input)-1 && y == 0 {
-				grid.taken[utils.Point{X: x, Y: y}] = "7"
-			} else if x == len(input)-1 && y == len(input)-1 {
-				grid.taken[utils.Point{X: x, Y: y}] = "J"
+			} else {
+				if x == 0 && y == 0 {
+					grid.taken[utils.Point{X: x, Y: y}] = "F"
+				} else if x == 0 && y == len(input)-1 {
+					grid.taken[utils.Point{X: x, Y: y}] = "L"
+				} else if x == len(input)-1 && y == 0 {
+					grid.taken[utils.Point{X: x, Y: y}] = "7"
+				} else if x == len(input)-1 && y == len(input)-1 {
+					grid.taken[utils.Point{X: x, Y: y}] = "J"
+				}
 			}
 		}
 	}
